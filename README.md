@@ -232,7 +232,7 @@ immutable tag: workflow получает исходный tag object из origin
 
 Реализация разложена по доменам:
 
-- `internal/app` — выбор подкоманды, сборка приложения, регистрация и закрытие ресурсов;
+- `internal/app` — запуск процесса (`serve.go`), HTTP (`http.go`) и ресурсы (`app.go`, `kafka.go`, `postgres.go`);
 - `internal/config` — значения по умолчанию, загрузка env и валидация настроек;
 - `internal/convert` — преобразование коллекций между публичными и внутренними типами;
 - `internal/observability` — метрики, трейсинг, OTLP, propagation;
@@ -257,3 +257,12 @@ immutable tag: workflow получает исходный tag object из origin
 
 Сервис обновляется независимо через `go get github.com/overmindv/parker@v0.3.0`,
 без replace и pseudo-version. [Changelog и порядок обновления](docs/releases/v0.3.0.md).
+
+
+### Служебные команды
+
+Используйте `parker.SignalContext(parent)`, если команда работает до завершения
+процесса и должна реагировать на SIGINT и SIGTERM. Вызовите возвращённый `stop`
+через `defer`. Сервис сам задаёт время выполнения и выполняет прикладную
+операцию. Для пула PostgreSQL с проверкой готовности используйте
+`parker.OpenPool(ctx, dsn)`, а внутри `parker.Main` — `app.Postgres()`.
