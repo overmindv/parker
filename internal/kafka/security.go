@@ -118,7 +118,10 @@ func SecurityOptions(settings ...Security) ([]kgo.Opt, error) {
 	}
 	var opts []kgo.Opt
 	if s.TLS {
-		config := &tls.Config{MinVersion: tls.VersionTLS12, ServerName: s.ServerName}
+		config := &tls.Config{
+			MinVersion: tls.VersionTLS12,
+			ServerName: s.ServerName,
+		}
 		if s.CAFile != "" {
 			pem, err := os.ReadFile(s.CAFile)
 			if err != nil {
@@ -141,11 +144,20 @@ func SecurityOptions(settings ...Security) ([]kgo.Opt, error) {
 	}
 	switch s.SASLMechanism {
 	case saslPlain:
-		opts = append(opts, kgo.SASL(plain.Auth{User: s.Username, Pass: s.Password}.AsMechanism()))
+		opts = append(opts, kgo.SASL(plain.Auth{
+			User: s.Username,
+			Pass: s.Password,
+		}.AsMechanism()))
 	case saslSCRAMSHA256:
-		opts = append(opts, kgo.SASL(scram.Auth{User: s.Username, Pass: s.Password}.AsSha256Mechanism()))
+		opts = append(opts, kgo.SASL(scram.Auth{
+			User: s.Username,
+			Pass: s.Password,
+		}.AsSha256Mechanism()))
 	case saslSCRAMSHA512:
-		opts = append(opts, kgo.SASL(scram.Auth{User: s.Username, Pass: s.Password}.AsSha512Mechanism()))
+		opts = append(opts, kgo.SASL(scram.Auth{
+			User: s.Username,
+			Pass: s.Password,
+		}.AsSha512Mechanism()))
 	}
 
 	return opts, nil

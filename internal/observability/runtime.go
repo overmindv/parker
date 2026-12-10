@@ -93,12 +93,19 @@ func newTraceProvider(service string, ratio float64, exporter sdktrace.SpanExpor
 	provider := sdktrace.NewTracerProvider(
 		sdktrace.WithSampler(sampler),
 		sdktrace.WithResource(resource.NewSchemaless(attribute.String("service.name", service))),
-		sdktrace.WithRawSpanLimits(sdktrace.SpanLimits{AttributeCountLimit: 8, AttributeValueLengthLimit: 128}),
+		sdktrace.WithRawSpanLimits(sdktrace.SpanLimits{
+			AttributeCountLimit:       8,
+			AttributeValueLengthLimit: 128,
+		}),
 		sdktrace.WithBatcher(exporter, sdktrace.WithMaxQueueSize(1024), sdktrace.WithMaxExportBatchSize(128),
 			sdktrace.WithBatchTimeout(time.Second), sdktrace.WithExportTimeout(traceExportTimeout)),
 	)
 
-	return &Runtime{provider: provider, tracer: provider.Tracer("github.com/overmindv/parker"), log: log}
+	return &Runtime{
+		provider: provider,
+		tracer:   provider.Tracer("github.com/overmindv/parker"),
+		log:      log,
+	}
 }
 
 // Tracer возвращает tracer провайдера (нужен интеграционным тестам).

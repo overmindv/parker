@@ -49,7 +49,10 @@ func NewMetrics(enabled bool) *Metrics {
 		Help: "Готовность сервиса (1 — /ready ok, 0 — нет) по service.",
 	}, []string{labelService})
 
-	outboxAge := prometheus.NewGauge(prometheus.GaugeOpts{Name: "parker_outbox_oldest_age_seconds", Help: "Возраст старейшего неотправленного события."})
+	outboxAge := prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "parker_outbox_oldest_age_seconds",
+		Help: "Возраст старейшего неотправленного события.",
+	})
 	registry.MustRegister(requestsTotal, requestDuration, readyGauge, outboxAge)
 
 	return &Metrics{

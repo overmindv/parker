@@ -78,7 +78,10 @@ func HTTPTransport(rt *Runtime, base http.RoundTripper) http.RoundTripper {
 		base = http.DefaultTransport
 	}
 
-	return &traceTransport{base: base, tracing: rt}
+	return &traceTransport{
+		base:    base,
+		tracing: rt,
+	}
 }
 
 type traceTransport struct {

@@ -36,12 +36,19 @@ func NewProducerWithRuntime(runtime *observability.Runtime, brokers []string, se
 		return nil, fmt.Errorf("создать kafka producer: %w", err)
 	}
 
-	return &Producer{client: client, tracing: runtime}, nil
+	return &Producer{
+		client:  client,
+		tracing: runtime,
+	}, nil
 }
 
 // Publish публикует запись в топик с ключом (обеспечивает порядок в partition).
 func (p *Producer) Publish(ctx context.Context, topic, key string, value []byte) error {
-	rec := &kgo.Record{Topic: topic, Key: []byte(key), Value: value}
+	rec := &kgo.Record{
+		Topic: topic,
+		Key:   []byte(key),
+		Value: value,
+	}
 	var span trace.Span
 	if p.tracing != nil {
 		ctx, span = p.tracing.KafkaSpan(ctx, "send", trace.SpanKindProducer)

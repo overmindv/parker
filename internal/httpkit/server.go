@@ -4,11 +4,15 @@ package httpkit
 import "net/http"
 
 // Server — тонкая обёртка над *http.ServeMux для регистрации бизнес-роутов.
-type Server struct{ mux *http.ServeMux }
+type Server struct {
+	mux *http.ServeMux
+}
 
 // NewServer оборачивает mux.
 func NewServer(mux *http.ServeMux) *Server {
-	return &Server{mux: mux}
+	return &Server{
+		mux: mux,
+	}
 }
 
 // Handle регистрирует обработчик по паттерну (поддерж: "GET /tasks", "POST /tasks/{id}").

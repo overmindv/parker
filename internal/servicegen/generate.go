@@ -52,8 +52,9 @@ func GenerateService(dir, name string, hasPG, hasKafka bool) error {
 	}
 
 	files := []struct {
-		tmpl, out string
-		cond      bool
+		tmpl string
+		out  string
+		cond bool
 	}{
 		{"template/service/go.mod.tmpl", "go.mod", true},
 		{"template/service/main.go.tmpl", filepath.Join("cmd", name, "main.go"), true},
@@ -112,7 +113,8 @@ func renderServiceFile(data serviceData, tmplPath, outPath string) error {
 func generateInternalSkeleton(dir, name string) error {
 	base := filepath.Join(dir, "internal", name)
 	places := []struct {
-		rel, hint string
+		rel  string
+		hint string
 	}{
 		{"domain", "Бизнес-типы и инварианты."},
 		{"usecase", "Сценарии/оркестрация. Boundary транзакций — здесь."},

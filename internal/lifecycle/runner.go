@@ -44,7 +44,10 @@ func NewRunner(log *slog.Logger, shutdownTimeout time.Duration) *Runner {
 // AddRunnable регистрирует фоновый воркер.
 func (r *Runner) AddRunnable(name string, fn Runnable) {
 	if fn != nil {
-		r.runnables = append(r.runnables, NamedRunnable{Name: name, Fn: fn})
+		r.runnables = append(r.runnables, NamedRunnable{
+			Name: name,
+			Fn:   fn,
+		})
 	}
 }
 

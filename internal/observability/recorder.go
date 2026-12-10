@@ -11,7 +11,10 @@ type StatusRecorder struct {
 
 // NewStatusRecorder оборачивает writer и считает статус по умолчанию 200.
 func NewStatusRecorder(w http.ResponseWriter) *StatusRecorder {
-	return &StatusRecorder{ResponseWriter: w, status: http.StatusOK}
+	return &StatusRecorder{
+		ResponseWriter: w,
+		status:         http.StatusOK,
+	}
 }
 
 // Unwrap возвращает исходный writer для http.ResponseController.
