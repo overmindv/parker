@@ -12,7 +12,9 @@ import (
 // TraceparentHeader — W3C заголовок трассировки (traceparent).
 const TraceparentHeader = "traceparent"
 
-type traceHeader struct{ value string }
+type traceHeader struct {
+	value string
+}
 
 func (h *traceHeader) Get(key string) string {
 	if key == TraceparentHeader {
@@ -35,7 +37,9 @@ func ExtractTraceparent(ctx context.Context, parent string) context.Context {
 		return ctx
 	}
 
-	return propagation.TraceContext{}.Extract(ctx, &traceHeader{value: parent})
+	return propagation.TraceContext{}.Extract(ctx, &traceHeader{
+		value: parent,
+	})
 }
 
 // TraceparentFrom возвращает W3C traceparent без tracestate и baggage.
@@ -76,6 +80,9 @@ func InjectKafkaTrace(ctx context.Context, record *kgo.Record) {
 		record.Headers = slices.DeleteFunc(record.Headers, func(h kgo.RecordHeader) bool {
 			return strings.EqualFold(h.Key, TraceparentHeader)
 		})
-		record.Headers = append(record.Headers, kgo.RecordHeader{Key: TraceparentHeader, Value: []byte(parent)})
+		record.Headers = append(record.Headers, kgo.RecordHeader{
+			Key:   TraceparentHeader,
+			Value: []byte(parent),
+		})
 	}
 }

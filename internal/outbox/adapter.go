@@ -19,7 +19,9 @@ type queueMaintenance interface {
 	CleanupSent(context.Context, time.Duration, int) (int64, error)
 }
 
-type adapter[R ~recordFields] struct{ store[R] }
+type adapter[R ~recordFields] struct {
+	store[R]
+}
 
 func (a adapter[R]) FetchPending(ctx context.Context, limit int) ([]Record, error) {
 	return recordsAs[Record](a.store.FetchPending(ctx, limit))
@@ -34,7 +36,9 @@ type dispatcherStore struct {
 
 // adapt независимо находит возможности исходного хранилища до преобразования типа записи.
 func adapt[R ~recordFields](s store[R]) dispatcherStore {
-	d := dispatcherStore{Outbox: adapter[R]{s}}
+	d := dispatcherStore{
+		Outbox: adapter[R]{s},
+	}
 	if claimed, ok := s.(interface {
 		MarkClaimSent(context.Context, R) error
 	}); ok {

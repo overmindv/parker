@@ -36,7 +36,11 @@ func TestKafkaTraceHTTPToBrokerAndHandler(t *testing.T) {
 	defer client.Close()
 	topic := "parker-private-topic-" + requestid.New()
 	request := kmsg.NewPtrCreateTopicsRequest()
-	request.Topics = []kmsg.CreateTopicsRequestTopic{{Topic: topic, NumPartitions: 1, ReplicationFactor: 1}}
+	request.Topics = []kmsg.CreateTopicsRequestTopic{{
+		Topic:             topic,
+		NumPartitions:     1,
+		ReplicationFactor: 1,
+	}}
 	created, err := request.RequestWith(ctx, client)
 	if err != nil || len(created.Topics) != 1 || created.Topics[0].ErrorCode != 0 {
 		t.Fatal("cannot create isolated Kafka topic", err)
@@ -57,7 +61,11 @@ func TestKafkaTraceHTTPToBrokerAndHandler(t *testing.T) {
 			t.Error("Kafka handler did not receive context and unchanged payload")
 		}
 		position, ok := PositionFromContext(ctx)
-		if !ok || position != (RecordPosition{Topic: topic, Partition: 0, Offset: 0}) {
+		if !ok || position != (RecordPosition{
+			Topic:     topic,
+			Partition: 0,
+			Offset:    0,
+		}) {
 			t.Error("traced handler did not receive the Kafka record position")
 		}
 		if attempts.Add(1) == 1 {

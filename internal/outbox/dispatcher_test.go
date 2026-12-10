@@ -44,10 +44,20 @@ func (f *fakePublisher) Publish(_ context.Context, topic, key string, _ []byte) 
 func TestOutboxDispatcher_FlushPublishesAndMarks(t *testing.T) {
 	t.Parallel()
 
-	outbox := &fakeOutbox{pending: []Record{
-		{ID: "1", Topic: "t", Key: "k1"},
-		{ID: "2", Topic: "t", Key: "k2"},
-	}}
+	outbox := &fakeOutbox{
+		pending: []Record{
+			{
+				ID:    "1",
+				Topic: "t",
+				Key:   "k1",
+			},
+			{
+				ID:    "2",
+				Topic: "t",
+				Key:   "k2",
+			},
+		},
+	}
 	pub := &fakePublisher{}
 
 	d := NewDispatcherWithPublisher(outbox, pub, 0, 100, discardLog())
@@ -64,11 +74,23 @@ func TestOutboxDispatcher_FlushPublishesAndMarks(t *testing.T) {
 func TestOutboxDispatcher_PublishFailureNotMarked(t *testing.T) {
 	t.Parallel()
 
-	outbox := &fakeOutbox{pending: []Record{
-		{ID: "1", Topic: "bad", Key: "k1"},
-		{ID: "2", Topic: "good", Key: "k2"},
-	}}
-	pub := &fakePublisher{failTopic: "bad"}
+	outbox := &fakeOutbox{
+		pending: []Record{
+			{
+				ID:    "1",
+				Topic: "bad",
+				Key:   "k1",
+			},
+			{
+				ID:    "2",
+				Topic: "good",
+				Key:   "k2",
+			},
+		},
+	}
+	pub := &fakePublisher{
+		failTopic: "bad",
+	}
 
 	d := NewDispatcherWithPublisher(outbox, pub, 0, 100, discardLog())
 	d.flushOnce(context.Background())
@@ -94,7 +116,9 @@ func TestOutboxDispatcher_EmptyNoOp(t *testing.T) {
 	}
 }
 
-type budgetPublisher struct{ healthy bool }
+type budgetPublisher struct {
+	healthy bool
+}
 
 func (p *budgetPublisher) Publish(ctx context.Context, topic, key string, value []byte) error {
 	if topic == "slow" {
@@ -113,7 +137,17 @@ func TestOutboxSlowRecordDoesNotConsumeBatchLease(t *testing.T) {
 	t.Parallel()
 
 	deadline := time.Now().Add(200 * time.Millisecond)
-	outbox := &fakeOutbox{pending: []Record{{ID: "1", Topic: "slow", LeaseUntil: deadline}, {ID: "2", Topic: "healthy", LeaseUntil: deadline}}}
+	outbox := &fakeOutbox{
+		pending: []Record{{
+			ID:         "1",
+			Topic:      "slow",
+			LeaseUntil: deadline,
+		}, {
+			ID:         "2",
+			Topic:      "healthy",
+			LeaseUntil: deadline,
+		}},
+	}
 	pub := &budgetPublisher{}
 	NewDispatcherWithPublisher(outbox, pub, 0, 100, discardLog()).flushOnce(context.Background())
 	if !pub.healthy {

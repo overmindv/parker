@@ -91,11 +91,22 @@ func TestKafkaTraceReplacesDuplicateHeaders(t *testing.T) {
 
 	ctx := t.Context()
 	parent := observability.ExtractTraceparent(ctx, traceFixture)
-	record := &kgo.Record{Headers: []kgo.RecordHeader{
-		{Key: "Traceparent", Value: []byte(traceFixture)},
-		{Key: TraceparentHeader, Value: []byte(traceFixture)},
-		{Key: "content-type", Value: []byte("application/json")},
-	}}
+	record := &kgo.Record{
+		Headers: []kgo.RecordHeader{
+			{
+				Key:   "Traceparent",
+				Value: []byte(traceFixture),
+			},
+			{
+				Key:   TraceparentHeader,
+				Value: []byte(traceFixture),
+			},
+			{
+				Key:   "content-type",
+				Value: []byte("application/json"),
+			},
+		},
+	}
 	if TraceparentFrom(ExtractKafkaTrace(ctx, record)) != "" {
 		t.Fatal("ambiguous parent accepted")
 	}

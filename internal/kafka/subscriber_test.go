@@ -11,10 +11,11 @@ import (
 )
 
 type prefixClient struct {
-	polls, allows int
-	committed     []int64
-	failCommit    bool
-	cancel        context.CancelFunc
+	polls      int
+	allows     int
+	committed  []int64
+	failCommit bool
+	cancel     context.CancelFunc
 }
 
 func (c *prefixClient) PollRecords(ctx context.Context, n int) kgo.Fetches {
@@ -25,7 +26,21 @@ func (c *prefixClient) PollRecords(ctx context.Context, n int) kgo.Fetches {
 		return nil
 	}
 
-	return kgo.Fetches{{Topics: []kgo.FetchTopic{{Topic: "t", Partitions: []kgo.FetchPartition{{Partition: 0, Records: []*kgo.Record{{Topic: "t", Offset: 0}, {Topic: "t", Offset: 1}}}}}}}}
+	return kgo.Fetches{{
+		Topics: []kgo.FetchTopic{{
+			Topic: "t",
+			Partitions: []kgo.FetchPartition{{
+				Partition: 0,
+				Records: []*kgo.Record{{
+					Topic:  "t",
+					Offset: 0,
+				}, {
+					Topic:  "t",
+					Offset: 1,
+				}},
+			}},
+		}},
+	}}
 }
 func (c *prefixClient) CommitRecords(_ context.Context, r ...*kgo.Record) error {
 	if c.failCommit {
@@ -45,13 +60,19 @@ func TestSubscriberFailedPrefixStopsBatch(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	c := &prefixClient{cancel: cancel}
+	c := &prefixClient{
+		cancel: cancel,
+	}
 	calls := 0
-	s := &Subscriber{client: c, log: slog.New(slog.NewTextHandler(io.Discard, nil)), handler: func(context.Context, string, []byte) error {
-		calls++
+	s := &Subscriber{
+		client: c,
+		log:    slog.New(slog.NewTextHandler(io.Discard, nil)),
+		handler: func(context.Context, string, []byte) error {
+			calls++
 
-		return errors.New("failed")
-	}}
+			return errors.New("failed")
+		},
+	}
 	if err := s.Run(ctx); err == nil {
 		t.Fatal("expected exhausted retry")
 	}
@@ -64,16 +85,22 @@ func TestSubscriberRetriesCurrentBeforeNext(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	c := &prefixClient{cancel: cancel}
+	c := &prefixClient{
+		cancel: cancel,
+	}
 	calls := 0
-	s := &Subscriber{client: c, log: slog.New(slog.NewTextHandler(io.Discard, nil)), handler: func(context.Context, string, []byte) error {
-		calls++
-		if calls == 1 {
-			return errors.New("first")
-		}
+	s := &Subscriber{
+		client: c,
+		log:    slog.New(slog.NewTextHandler(io.Discard, nil)),
+		handler: func(context.Context, string, []byte) error {
+			calls++
+			if calls == 1 {
+				return errors.New("first")
+			}
 
-		return nil
-	}}
+			return nil
+		},
+	}
 	if err := s.Run(ctx); err != nil {
 		t.Fatal(err)
 	}
@@ -86,13 +113,20 @@ func TestSubscriberCommitFailureStopsBatch(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	c := &prefixClient{cancel: cancel, failCommit: true}
+	c := &prefixClient{
+		cancel:     cancel,
+		failCommit: true,
+	}
 	calls := 0
-	s := &Subscriber{client: c, log: slog.New(slog.NewTextHandler(io.Discard, nil)), handler: func(context.Context, string, []byte) error {
-		calls++
+	s := &Subscriber{
+		client: c,
+		log:    slog.New(slog.NewTextHandler(io.Discard, nil)),
+		handler: func(context.Context, string, []byte) error {
+			calls++
 
-		return nil
-	}}
+			return nil
+		},
+	}
 	if err := s.Run(ctx); err == nil {
 		t.Fatal("ignored commit failure")
 	}

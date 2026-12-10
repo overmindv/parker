@@ -12,7 +12,10 @@ func TestMetricsRegister(t *testing.T) {
 	t.Parallel()
 
 	app := newTestApp(t)
-	gauge := prometheus.NewGauge(prometheus.GaugeOpts{Name: "fixture_pending", Help: "Pending fixture."})
+	gauge := prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "fixture_pending",
+		Help: "Pending fixture.",
+	})
 	gauge.Set(42)
 
 	if err := app.Metrics().Register(gauge); err != nil {

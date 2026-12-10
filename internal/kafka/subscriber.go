@@ -77,7 +77,12 @@ func NewSubscriberWithRuntime(runtime *observability.Runtime, brokers []string, 
 		return nil, fmt.Errorf("создать kafka consumer: %w", err)
 	}
 
-	return &Subscriber{client: client, log: log, handler: handler, tracing: runtime}, nil
+	return &Subscriber{
+		client:  client,
+		log:     log,
+		handler: handler,
+		tracing: runtime,
+	}, nil
 }
 
 // ClientOptions возвращает базовые kgo-опции (TLS/SASL) для собственных Kafka-клиентов.
@@ -134,7 +139,9 @@ func (s *Subscriber) processRecord(ctx context.Context, rec *kgo.Record) error {
 		defer span.End()
 	}
 	handlerCtx := context.WithValue(ctx, positionKey{}, RecordPosition{
-		Topic: rec.Topic, Partition: rec.Partition, Offset: rec.Offset,
+		Topic:     rec.Topic,
+		Partition: rec.Partition,
+		Offset:    rec.Offset,
 	})
 	if err := s.handleRecord(handlerCtx, rec); err != nil {
 		observability.MarkKafkaError(span, "handler_failed")

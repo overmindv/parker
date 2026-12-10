@@ -34,16 +34,26 @@ type OTLPClient struct {
 
 func NewOTLPClient(endpoint *url.URL) *OTLPClient {
 	transport := &http.Transport{
-		DialContext:            (&net.Dialer{Timeout: traceExportTimeout}).DialContext,
-		TLSClientConfig:        &tls.Config{MinVersion: tls.VersionTLS12},
+		DialContext: (&net.Dialer{
+			Timeout: traceExportTimeout,
+		}).DialContext,
+		TLSClientConfig: &tls.Config{
+			MinVersion: tls.VersionTLS12,
+		},
 		ForceAttemptHTTP2:      true,
-		MaxResponseHeaderBytes: 16 << 10, MaxConnsPerHost: 2, MaxIdleConns: 2, IdleConnTimeout: 30 * time.Second,
+		MaxResponseHeaderBytes: 16 << 10,
+		MaxConnsPerHost:        2,
+		MaxIdleConns:           2,
+		IdleConnTimeout:        30 * time.Second,
 	}
 
 	return &OTLPClient{
 		endpoint: endpoint.String(),
-		client: &http.Client{Transport: transport, Timeout: traceExportTimeout,
-			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
+		client: &http.Client{
+			Transport:     transport,
+			Timeout:       traceExportTimeout,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		},
 	}
 }
 
@@ -56,7 +66,9 @@ func (c *OTLPClient) Stop(context.Context) error {
 }
 
 func (c *OTLPClient) UploadTraces(ctx context.Context, spans []*tracepb.ResourceSpans) error {
-	message := &collectorpb.ExportTraceServiceRequest{ResourceSpans: spans}
+	message := &collectorpb.ExportTraceServiceRequest{
+		ResourceSpans: spans,
+	}
 	if proto.Size(message) > MaxOTLPRequest {
 		return ErrTraceExport
 	}

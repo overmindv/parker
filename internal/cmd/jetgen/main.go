@@ -51,10 +51,26 @@ func outboxSchema(meta metadata.Schema) template.Schema {
 
 		return builder
 	}
-	schema.Model.View = func(metadata.Table) template.ViewModel { return template.ViewModel{Skip: true} }
-	schema.SQLBuilder.View = func(metadata.Table) template.ViewSQLBuilder { return template.ViewSQLBuilder{Skip: true} }
-	schema.Model.Enum = func(metadata.Enum) template.EnumModel { return template.EnumModel{Skip: true} }
-	schema.SQLBuilder.Enum = func(metadata.Enum) template.EnumSQLBuilder { return template.EnumSQLBuilder{Skip: true} }
+	schema.Model.View = func(metadata.Table) template.ViewModel {
+		return template.ViewModel{
+			Skip: true,
+		}
+	}
+	schema.SQLBuilder.View = func(metadata.Table) template.ViewSQLBuilder {
+		return template.ViewSQLBuilder{
+			Skip: true,
+		}
+	}
+	schema.Model.Enum = func(metadata.Enum) template.EnumModel {
+		return template.EnumModel{
+			Skip: true,
+		}
+	}
+	schema.SQLBuilder.Enum = func(metadata.Enum) template.EnumSQLBuilder {
+		return template.EnumSQLBuilder{
+			Skip: true,
+		}
+	}
 
 	return schema
 }

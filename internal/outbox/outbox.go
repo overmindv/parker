@@ -175,7 +175,10 @@ type PgOutbox struct {
 
 // NewPgOutbox создаёт postgres-outbox.
 func NewPgOutbox(pool *pgxpool.Pool) *PgOutbox {
-	return &PgOutbox{pool: pool, now: time.Now}
+	return &PgOutbox{
+		pool: pool,
+		now:  time.Now,
+	}
 }
 
 // FetchPending закрепляет строки одним коротким statement; publish не держит транзакцию.

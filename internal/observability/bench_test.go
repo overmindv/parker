@@ -28,7 +28,9 @@ func BenchmarkTraceHTTPRecording(b *testing.B) {
 		b.Run(name, func(b *testing.B) {
 			provider := sdktrace.NewTracerProvider(sdktrace.WithSampler(sampler))
 			b.Cleanup(func() { _ = provider.Shutdown(context.Background()) })
-			tracing := &Runtime{tracer: provider.Tracer("benchmark")}
+			tracing := &Runtime{
+				tracer: provider.Tracer("benchmark"),
+			}
 			mux := http.NewServeMux()
 			mux.HandleFunc("GET /work/{id}", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
 			h := tracing.ServerMiddleware(mux)

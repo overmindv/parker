@@ -13,7 +13,9 @@ func New(level string) (*slog.Logger, error) {
 		return nil, err
 	}
 
-	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: parsed})), nil
+	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+		Level: parsed,
+	})), nil
 }
 
 func parseLevel(value string) (slog.Level, error) {

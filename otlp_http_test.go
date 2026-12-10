@@ -75,7 +75,10 @@ func (c *collectorFixture) snapshot() ([]*tracepb.Span, []byte) {
 func tracedApp(t *testing.T, endpoint, service string, ratio float64, options ...Option) *testApp {
 	t.Helper()
 	opts := DefaultOptions()
-	opts.Tracing = TraceOptions{Endpoint: endpoint, SampleRatio: ratio}
+	opts.Tracing = TraceOptions{
+		Endpoint:    endpoint,
+		SampleRatio: ratio,
+	}
 	opts.ServiceName = service
 	opts.MetricsEnabled = false
 	log := slog.New(slog.DiscardHandler)
@@ -104,7 +107,10 @@ func TestTraceHTTPExportsLinkedSpansWithoutRequestData(t *testing.T) {
 	})
 	downstream := httptest.NewServer(b.state.Handler())
 	t.Cleanup(downstream.Close)
-	client := &http.Client{Transport: a.TraceHTTPTransport(nil), Timeout: time.Second}
+	client := &http.Client{
+		Transport: a.TraceHTTPTransport(nil),
+		Timeout:   time.Second,
+	}
 	t.Cleanup(client.CloseIdleConnections)
 	a.HTTP().HandleFunc("POST /v1/learners/{id}", func(w http.ResponseWriter, incoming *http.Request) {
 		req, err := http.NewRequestWithContext(incoming.Context(), http.MethodPost, downstream.URL+"/v1/profile/"+private+"?data="+private,
@@ -185,7 +191,10 @@ func TestTraceHTTPDoesNotPropagateAfterRedirect(t *testing.T) {
 	}))
 	t.Cleanup(redirect.Close)
 	app := &App{}
-	client := &http.Client{Transport: app.TraceHTTPTransport(nil), Timeout: time.Second}
+	client := &http.Client{
+		Transport: app.TraceHTTPTransport(nil),
+		Timeout:   time.Second,
+	}
 	t.Cleanup(client.CloseIdleConnections)
 	ctx := observability.ExtractTraceparent(t.Context(), traceFixture)
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, redirect.URL, nil)
@@ -250,7 +259,10 @@ func TestOTLPClientRejectsRedirectsAndOversizeReplies(t *testing.T) {
 			_, _ = io.WriteString(w, strings.Repeat("x", observability.MaxOTLPResponse+1))
 		case "/partial":
 			body, err := proto.Marshal(&collectorpb.ExportTraceServiceResponse{
-				PartialSuccess: &collectorpb.ExportTracePartialSuccess{RejectedSpans: 1, ErrorMessage: "private-collector-data"},
+				PartialSuccess: &collectorpb.ExportTracePartialSuccess{
+					RejectedSpans: 1,
+					ErrorMessage:  "private-collector-data",
+				},
 			})
 			if err != nil {
 				t.Error(err)
@@ -307,7 +319,11 @@ func TestTraceRunnerFlushHonorsShutdownDeadline(t *testing.T) {
 		return nil
 	})
 	start := time.Now()
-	server := &http.Server{Addr: "127.0.0.1:0", Handler: a.state.Handler(), ReadHeaderTimeout: time.Second}
+	server := &http.Server{
+		Addr:              "127.0.0.1:0",
+		Handler:           a.state.Handler(),
+		ReadHeaderTimeout: time.Second,
+	}
 	if err := r.Run(ctx, server); err != nil {
 		t.Fatal(err)
 	}
@@ -330,7 +346,10 @@ func TestTracingConfigRejectsSensitiveOrInsecureEndpoints(t *testing.T) {
 		"https://collector.invalid/#private-fixture",
 		"https://collector.invalid:65536",
 	} {
-		o := TraceOptions{Endpoint: raw, SampleRatio: 0.1}
+		o := TraceOptions{
+			Endpoint:    raw,
+			SampleRatio: 0.1,
+		}
 		if _, err := observability.ResolveEndpoint(o.Endpoint, o.SampleRatio, "production", "test"); err == nil || strings.Contains(err.Error(), "private-fixture") {
 			t.Fatal("unsafe endpoint accepted or repeated in error")
 		}

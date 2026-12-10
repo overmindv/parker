@@ -147,7 +147,12 @@ func New(opts config.Options, logger *slog.Logger) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &App{opts: opts, log: logger, health: health.NewRegistry(), tracing: tracing}
+	a := &App{
+		opts:    opts,
+		log:     logger,
+		health:  health.NewRegistry(),
+		tracing: tracing,
+	}
 	a.initServer()
 
 	return a, nil
@@ -200,7 +205,10 @@ func (a *App) AddHealthCheck(name string, check health.Check) {
 // AddRunnable регистрирует фоновый воркер с graceful shutdown.
 func (a *App) AddRunnable(name string, fn lifecycle.Runnable) {
 	if fn != nil {
-		a.runnables = append(a.runnables, lifecycle.NamedRunnable{Name: name, Fn: fn})
+		a.runnables = append(a.runnables, lifecycle.NamedRunnable{
+			Name: name,
+			Fn:   fn,
+		})
 	}
 }
 

@@ -55,7 +55,9 @@ func DefaultOptions() Options {
 		MigrationsDir:   "migrations",
 		MetricsEnabled:  true,
 		PprofEnabled:    false,
-		Tracing:         TraceOptions{SampleRatio: 0.1},
+		Tracing: TraceOptions{
+			SampleRatio: 0.1,
+		},
 	}
 }
 

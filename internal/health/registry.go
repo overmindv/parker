@@ -18,7 +18,11 @@ type Registry struct {
 	enabled bool
 }
 
-func NewRegistry() *Registry { return &Registry{checks: make(map[string]Check)} }
+func NewRegistry() *Registry {
+	return &Registry{
+		checks: make(map[string]Check),
+	}
+}
 func (r *Registry) Add(name string, check Check) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
