@@ -17,7 +17,14 @@ func TestAuthenticatedKafka(t *testing.T) {
 	if broker == "" {
 		t.Skip("secure Kafka fixture required")
 	}
-	security := Security{Environment: "production", TLS: true, CAFile: os.Getenv("PARKER_SECURE_CA"), SASLMechanism: "SCRAM-SHA-256", Username: "client", Password: os.Getenv("PARKER_SECURE_PASSWORD")}
+	security := Security{
+		Environment:   "production",
+		TLS:           true,
+		CAFile:        os.Getenv("PARKER_SECURE_CA"),
+		SASLMechanism: "SCRAM-SHA-256",
+		Username:      "client",
+		Password:      os.Getenv("PARKER_SECURE_PASSWORD"),
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	p, err := NewProducer([]string{broker}, security)
@@ -35,7 +42,11 @@ func TestAuthenticatedKafka(t *testing.T) {
 	}
 	defer s.Close()
 	committed := false
-	s.client = &commitObserver{subscriberClient: s.client, cancel: cancel, committed: &committed}
+	s.client = &commitObserver{
+		subscriberClient: s.client,
+		cancel:           cancel,
+		committed:        &committed,
+	}
 	if err = s.Run(ctx); err != nil {
 		t.Fatal(err)
 	}

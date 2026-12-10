@@ -13,28 +13,93 @@ import (
 func TestKafkaSecurityRejectsUnsafeConfigurations(t *testing.T) {
 	t.Parallel()
 
-	cases := []KafkaSecurity{
-		{Environment: "production"},
-		{SASLMechanism: "PLAIN", Username: "u", Password: "sensitive"},
-		{TLS: true, SASLMechanism: "unknown", Username: "u", Password: "sensitive"},
-		{TLS: true, SASLMechanism: "SCRAM-SHA-256", Username: "u"},
-		{TLS: true, Password: "sensitive"},
-		{CAFile: "missing"},
-		{TLS: true, CertFile: "missing"},
-		{TLS: true, CAFile: "missing"},
+	tests := []struct {
+		name   string
+		config KafkaSecurity
+	}{
+		{
+			name: "production без TLS",
+			config: KafkaSecurity{
+				Environment: "production",
+			},
+		},
+		{
+			name: "PLAIN без TLS",
+			config: KafkaSecurity{
+				SASLMechanism: "PLAIN",
+				Username:      "u",
+				Password:      "sensitive",
+			},
+		},
+		{
+			name: "неизвестный SASL-механизм",
+			config: KafkaSecurity{
+				TLS:           true,
+				SASLMechanism: "unknown",
+				Username:      "u",
+				Password:      "sensitive",
+			},
+		},
+		{
+			name: "SASL без пароля",
+			config: KafkaSecurity{
+				TLS:           true,
+				SASLMechanism: "SCRAM-SHA-256",
+				Username:      "u",
+			},
+		},
+		{
+			name: "пароль без SASL-механизма",
+			config: KafkaSecurity{
+				TLS:      true,
+				Password: "sensitive",
+			},
+		},
+		{
+			name: "CA-файл без TLS",
+			config: KafkaSecurity{
+				CAFile: "missing",
+			},
+		},
+		{
+			name: "сертификат без ключа",
+			config: KafkaSecurity{
+				TLS:      true,
+				CertFile: "missing",
+			},
+		},
+		{
+			name: "отсутствующий CA-файл",
+			config: KafkaSecurity{
+				TLS:    true,
+				CAFile: "missing",
+			},
+		},
 	}
-	for _, c := range cases {
-		if _, err := KafkaClientOptions(c); err == nil {
-			t.Fatalf("accepted invalid config: %v", c)
-		} else if strings.Contains(err.Error(), "sensitive") {
-			t.Fatal("secret in error")
-		}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			_, err := KafkaClientOptions(tt.config)
+			if err == nil {
+				t.Fatal("accepted invalid Kafka configuration")
+			}
+			if strings.Contains(err.Error(), "sensitive") {
+				t.Fatal("secret in error")
+			}
+		})
 	}
 }
+
 func TestKafkaSecurityIsSharedAndRedacted(t *testing.T) {
 	t.Parallel()
 
-	security := KafkaSecurity{TLS: true, SASLMechanism: "SCRAM-SHA-512", Username: "private-user", Password: "sensitive"}
+	security := KafkaSecurity{
+		TLS:           true,
+		SASLMechanism: "SCRAM-SHA-512",
+		Username:      "private-user",
+		Password:      "sensitive",
+	}
 	if strings.Contains(fmt.Sprintf("%+v %#v", security, security), "sensitive") {
 		t.Fatal("secret in formatted config")
 	}
@@ -57,7 +122,7 @@ func TestKafkaSecurityIsSharedAndRedacted(t *testing.T) {
 	s.Close()
 }
 
-//nolint:paralleltest // t.Setenv изменяет process-wide environment
+//nolint:paralleltest // t.Setenv меняет окружение всего процесса
 func TestKafkaSecurityEnvFailsClosed(t *testing.T) {
 	t.Setenv("KAFKA_TLS_ENABLED", "typo")
 	if _, err := Load(); err == nil {
@@ -76,7 +141,7 @@ func TestKafkaSecurityEnvFailsClosed(t *testing.T) {
 	}
 }
 
-//nolint:paralleltest // t.Setenv изменяет process-wide environment
+//nolint:paralleltest // t.Setenv меняет окружение всего процесса
 func TestLoadProductionWithoutKafkaDoesNotRequireTLS(t *testing.T) {
 	t.Setenv("ENV", "production")
 	t.Setenv("KAFKA_TLS_ENABLED", "")
@@ -89,7 +154,7 @@ func TestLoadProductionWithoutKafkaDoesNotRequireTLS(t *testing.T) {
 	}
 }
 
-//nolint:paralleltest // t.Setenv изменяет process-wide environment
+//nolint:paralleltest // t.Setenv меняет окружение всего процесса
 func TestDirectKafkaConstructorRequiresTLSInProduction(t *testing.T) {
 	t.Setenv("ENV", "production")
 	t.Setenv("KAFKA_TLS_ENABLED", "")
@@ -101,14 +166,16 @@ func TestDirectKafkaConstructorRequiresTLSInProduction(t *testing.T) {
 	t.Setenv("KAFKA_SASL_USERNAME", "")
 	t.Setenv("KAFKA_SASL_PASSWORD", "")
 
-	for _, security := range [][]KafkaSecurity{nil, {{}}, {{Environment: "local"}}} {
+	for _, security := range [][]KafkaSecurity{nil, {{}}, {{
+		Environment: "local",
+	}}} {
 		if _, err := NewProducer([]string{"localhost:9092"}, security...); err == nil {
 			t.Fatalf("production Kafka client без TLS должен быть отклонён: %#v", security)
 		}
 	}
 }
 
-//nolint:paralleltest // t.Setenv изменяет process-wide environment
+//nolint:paralleltest // t.Setenv меняет окружение всего процесса
 func TestKafkaClientOptionsShareProducerSecurity(t *testing.T) {
 	t.Setenv("ENV", "production")
 	t.Setenv("KAFKA_TLS_ENABLED", "")
@@ -141,7 +208,14 @@ func TestKafkaRejectsMalformedCertificatesAndAppDowngrade(t *testing.T) {
 	if err := os.WriteFile(file, []byte("not a certificate"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	for _, security := range []KafkaSecurity{{TLS: true, CAFile: file}, {TLS: true, CertFile: file, KeyFile: file}} {
+	for _, security := range []KafkaSecurity{{
+		TLS:    true,
+		CAFile: file,
+	}, {
+		TLS:      true,
+		CertFile: file,
+		KeyFile:  file,
+	}} {
 		if _, err := KafkaClientOptions(security); err == nil {
 			t.Fatal("malformed certificate accepted")
 		}

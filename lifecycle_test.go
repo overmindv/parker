@@ -29,7 +29,11 @@ func TestRunner_GracefulShutdownOnCancel(t *testing.T) {
 		return nil
 	})
 
-	server := &http.Server{Addr: "127.0.0.1:0", Handler: http.NewServeMux(), ReadHeaderTimeout: time.Second}
+	server := &http.Server{
+		Addr:              "127.0.0.1:0",
+		Handler:           http.NewServeMux(),
+		ReadHeaderTimeout: time.Second,
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 
 	done := make(chan error, 1)
@@ -60,7 +64,11 @@ func TestRunner_FatalRunnableStopsApp(t *testing.T) {
 	runner := NewRunner(discardLogger(), time.Second)
 	runner.AddRunnable("bad", func(context.Context) error { return errors.New("boom") })
 
-	server := &http.Server{Addr: "127.0.0.1:0", Handler: http.NewServeMux(), ReadHeaderTimeout: time.Second}
+	server := &http.Server{
+		Addr:              "127.0.0.1:0",
+		Handler:           http.NewServeMux(),
+		ReadHeaderTimeout: time.Second,
+	}
 	ctx := context.Background()
 
 	runDone := make(chan error, 1)

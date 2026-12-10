@@ -57,12 +57,26 @@ func TestMainArgsPreservesPublicOptions(t *testing.T) {
 	t.Parallel()
 
 	want := Options{
-		ServiceName: "facade", HTTPAddress: ":0", Environment: "test", LogLevel: "warn",
-		ReadTimeout: time.Second, WriteTimeout: 2 * time.Second, ShutdownTimeout: 3 * time.Second,
-		DatabaseURL: "postgres://localhost/demo", MigrationsDir: "custom/migrations",
-		KafkaSecurity: KafkaSecurity{TLS: true, ServerName: "broker"},
-		KafkaBrokers:  []string{"broker:9092"}, MetricsEnabled: true, PprofEnabled: true,
-		Tracing: TraceOptions{Endpoint: "http://localhost:4318", SampleRatio: 0.7},
+		ServiceName:     "facade",
+		HTTPAddress:     ":0",
+		Environment:     "test",
+		LogLevel:        "warn",
+		ReadTimeout:     time.Second,
+		WriteTimeout:    2 * time.Second,
+		ShutdownTimeout: 3 * time.Second,
+		DatabaseURL:     "postgres://localhost/demo",
+		MigrationsDir:   "custom/migrations",
+		KafkaSecurity: KafkaSecurity{
+			TLS:        true,
+			ServerName: "broker",
+		},
+		KafkaBrokers:   []string{"broker:9092"},
+		MetricsEnabled: true,
+		PprofEnabled:   true,
+		Tracing: TraceOptions{
+			Endpoint:    "http://localhost:4318",
+			SampleRatio: 0.7,
+		},
 	}
 	called := false
 	code := MainArgs(func(a *App) error {

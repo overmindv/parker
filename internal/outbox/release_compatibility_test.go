@@ -15,7 +15,14 @@ import (
 func TestReleasePreservesLegacyOutboxAdapter(t *testing.T) {
 	t.Parallel()
 
-	var adapter Outbox = &fakeOutbox{pending: []Record{{ID: "legacy", Topic: "t", Key: "k", Value: []byte("payload")}}}
+	var adapter Outbox = &fakeOutbox{
+		pending: []Record{{
+			ID:    "legacy",
+			Topic: "t",
+			Key:   "k",
+			Value: []byte("payload"),
+		}},
+	}
 	publisher := &fakePublisher{}
 	NewDispatcherWithPublisher(adapter, publisher, 0, 1, discardLog()).flushOnce(context.Background())
 	if len(publisher.published) != 1 || len(adapter.(*fakeOutbox).sent) != 1 {
@@ -42,10 +49,11 @@ func (s *serviceStore) MarkSent(_ context.Context, ids []string) error {
 
 type leasedServiceStore struct {
 	serviceStore
-	claimed, failed serviceRecord
-	ageChecks       int
-	retention       time.Duration
-	cleanupLimit    int
+	claimed      serviceRecord
+	failed       serviceRecord
+	ageChecks    int
+	retention    time.Duration
+	cleanupLimit int
 }
 
 func (s *leasedServiceStore) MarkClaimSent(_ context.Context, r serviceRecord) error {
@@ -75,8 +83,18 @@ func (s *leasedServiceStore) CleanupSent(_ context.Context, retention time.Durat
 func TestAdaptPreservesOptionalLeaseOperations(t *testing.T) {
 	t.Parallel()
 
-	rec := serviceRecord{ID: "id", Topic: "topic", Key: "key", Value: []byte("value"), ClaimToken: "claim", LeaseUntil: time.Now(), Attempts: 2}
-	legacy := &serviceStore{pending: []serviceRecord{rec}}
+	rec := serviceRecord{
+		ID:         "id",
+		Topic:      "topic",
+		Key:        "key",
+		Value:      []byte("value"),
+		ClaimToken: "claim",
+		LeaseUntil: time.Now(),
+		Attempts:   2,
+	}
+	legacy := &serviceStore{
+		pending: []serviceRecord{rec},
+	}
 	base := adapt(legacy)
 	if base.markClaimSent != nil {
 		t.Fatal("legacy-хранилище получило лишний метод MarkClaimSent")
@@ -120,9 +138,27 @@ func TestDispatcherPreservesIndependentStoreCapabilities(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			okRecord := serviceRecord{ID: "success", Topic: "ok", Key: "k1", Value: []byte("data"), ClaimToken: "claim-one", LeaseUntil: time.Now().Add(time.Minute)}
-			failedRecord := serviceRecord{ID: "failure", Topic: "bad", Key: "k2", Value: []byte("retry"), ClaimToken: "claim-two", Attempts: 2}
-			s := &leasedServiceStore{serviceStore: serviceStore{pending: []serviceRecord{okRecord, failedRecord}}}
+			okRecord := serviceRecord{
+				ID:         "success",
+				Topic:      "ok",
+				Key:        "k1",
+				Value:      []byte("data"),
+				ClaimToken: "claim-one",
+				LeaseUntil: time.Now().Add(time.Minute),
+			}
+			failedRecord := serviceRecord{
+				ID:         "failure",
+				Topic:      "bad",
+				Key:        "k2",
+				Value:      []byte("retry"),
+				ClaimToken: "claim-two",
+				Attempts:   2,
+			}
+			s := &leasedServiceStore{
+				serviceStore: serviceStore{
+					pending: []serviceRecord{okRecord, failedRecord},
+				},
+			}
 			base := &s.serviceStore
 			stores := map[string]store[serviceRecord]{
 				"legacy": base,
@@ -155,7 +191,9 @@ func TestDispatcherPreservesIndependentStoreCapabilities(t *testing.T) {
 				}{base, s, s},
 				"ack+retry+maintenance": s,
 			}
-			pub := &fakePublisher{failTopic: failedRecord.Topic}
+			pub := &fakePublisher{
+				failTopic: failedRecord.Topic,
+			}
 			d := NewDispatcherWithPublisher(stores[name], pub, 0, 100, discardLog())
 			d.metrics = observability.NewMetrics(true)
 			d.flushOnce(t.Context())

@@ -33,7 +33,10 @@ func TestKafkaFailedRecordSurvivesNewMember(t *testing.T) {
 	}
 	defer producer.Close()
 	for _, v := range []string{"first", "second"} {
-		if err := producer.ProduceSync(ctx, &kgo.Record{Topic: topic, Value: []byte(v)}).FirstErr(); err != nil {
+		if err := producer.ProduceSync(ctx, &kgo.Record{
+			Topic: topic,
+			Value: []byte(v),
+		}).FirstErr(); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -81,7 +84,10 @@ func TestKafkaRebalanceWaitsForInFlightHandler(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer p.Close()
-	if err := p.ProduceSync(ctx, &kgo.Record{Topic: topic, Value: []byte("first")}).FirstErr(); err != nil {
+	if err := p.ProduceSync(ctx, &kgo.Record{
+		Topic: topic,
+		Value: []byte("first"),
+	}).FirstErr(); err != nil {
 		t.Fatal(err)
 	}
 	entered := make(chan struct{})

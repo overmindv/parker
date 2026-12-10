@@ -27,7 +27,10 @@ func configuredTestApp(t testing.TB, opts Options, logger *slog.Logger) *testApp
 	}
 	t.Cleanup(state.Close)
 
-	return &testApp{App: (*App)(state), state: state}
+	return &testApp{
+		App:   (*App)(state),
+		state: state,
+	}
 }
 
 func newTestApp(t testing.TB, opts ...Option) *testApp {
