@@ -30,3 +30,8 @@ func (r *Runner) AddRunnable(name string, fn Runnable) {
 func (r *Runner) Run(ctx context.Context, server *http.Server) error {
 	return (*lifecycle.Runner)(r).Run(ctx, server)
 }
+
+// SignalContext отменяет контекст при SIGINT или SIGTERM. Вызывающий освобождает его через stop.
+func SignalContext(parent context.Context) (ctx context.Context, stop context.CancelFunc) {
+	return lifecycle.SignalContext(parent)
+}
