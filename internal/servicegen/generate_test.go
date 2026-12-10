@@ -130,7 +130,7 @@ func TestGeneratedModuleSnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	expected := "module github.com/overmindv/sample\n\ngo 1.26\n\nrequire github.com/overmindv/parker v0.1.0\n"
+	expected := "module github.com/overmindv/sample\n\ngo 1.27.4\n\nrequire github.com/overmindv/parker v0.1.0\n"
 	if string(data) != expected {
 		t.Fatalf("module snapshot changed: %s", data)
 	}
